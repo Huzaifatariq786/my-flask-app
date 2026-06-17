@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="light-theme">
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory Management</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" data-target="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="nav-link" data-target="products">
+                    <i class="fas fa-list"></i> Products
+                </a>
+                <a href="#" class="nav-link" data-target="add-product">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </a>
+                <a href="#" class="nav-link" data-target="settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="btn-icon">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <span>Dark Mode</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="global-search" placeholder="Search by ID or Name...">
+                </div>
+                <div class="user-info">
+                    <span id="current-date"></span>
+                    <div class="avatar">Admin</div>
+                </div>
+            </header>
+
+            <!-- Sections -->
+            <section id="dashboard" class="content-section active">
+                <h2>Dashboard Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary"><i class="fas fa-box"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Products</h3>
+                            <p id="stat-total-products">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Cost</h3>
+                            <p id="stat-total-cost">0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success"><i class="fas fa-coins"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Revenue</h3>
+                            <p id="stat-total-revenue">0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info"><i class="fas fa-chart-pie"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Profit</h3>
+                            <p id="stat-total-profit">0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="products" class="content-section">
+                <div class="section-header">
+                    <h2>Product Management</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Export</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()"><i class="fas fa-file-import"></i> Import</button>
+                        <input type="file" id="import-file" style="display: none;" onchange="importFromExcel(this)">
+                        <button class="btn btn-primary" onclick="showAddProductModal()"><i class="fas fa-plus"></i> New Product</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-controls">
+                        <div class="show-entries">
+                            Show <select id="page-size-select">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                            </select> entries
+                        </div>
+                    </div>
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th onclick="sortProducts('item_id')">Item ID <i class="fas fa-sort"></i></th>
+                                <th onclick="sortProducts('item_name')">Item Name <i class="fas fa-sort"></i></th>
+                                <th onclick="sortProducts('sell_price')">Sell Price <i class="fas fa-sort"></i></th>
+                                <th onclick="sortProducts('costing_price')">Cost Price <i class="fas fa-sort"></i></th>
+                                <th onclick="sortProducts('profit')">Profit <i class="fas fa-sort"></i></th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody">
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                    <div class="pagination-wrapper">
+                        <div id="pagination-info">Showing 0 to 0 of 0 entries</div>
+                        <div class="pagination" id="pagination-controls">
+                            <!-- Pagination buttons -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Product</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <form id="product-form" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="item_id">Item ID*</label>
+                        <input type="text" id="item_id" name="item_id" required placeholder="e.g. PRD001">
+                    </div>
+                    <div class="form-group">
+                        <label for="item_name">Item Name*</label>
+                        <input type="text" id="item_name" name="item_name" required placeholder="Product name">
+                    </div>
+                    <div class="form-group">
+                        <label for="sell_price">Sell Price*</label>
+                        <input type="number" id="sell_price" name="sell_price" step="0.01" required placeholder="">
+                    </div>
+                    <div class="form-group">
+                        <label for="costing_price">Costing Price*</label>
+                        <input type="number" id="costing_price" name="costing_price" step="0.01" required placeholder="">
+                    </div>
+                    <div class="form-group">
+                        <label for="commission">Commission</label>
+                        <input type="number" id="commission" name="commission" step="0.01" value="">
+                    </div>
+                    <div class="form-group">
+                        <label for="packaging_price">Packaging Price</label>
+                        <input type="number" id="packaging_price" name="packaging_price" step="0.01" value="">
+                    </div>
+                    <div class="form-group">
+                        <label for="other_expenses">Other Expenses</label>
+                        <input type="number" id="other_expenses" name="other_expenses" step="0.01" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Product Image</label>
+                        <div class="image-upload-wrapper">
+                            <input type="file" id="product_image" name="product_image" accept="image/*" onchange="previewImage(this)">
+                            <div id="image-preview" class="image-preview">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload image</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="save-product-btn">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Loading Animation -->
+    <div id="loader" class="loader-wrapper" style="display: none;">
+        <div class="loader"></div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+    <script src="assets/js/products.js"></script>
+</body>
+</html>

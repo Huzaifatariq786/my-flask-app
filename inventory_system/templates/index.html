@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h2>Dashboard</h2>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Add New Product</h4>
+                </div>
+                <div class="card-body">
+                    <form id="productForm" enctype="multipart/form-data">
+                        <div class="mb-3"><input type="text" id="productId" class="form-control" placeholder="Product ID" required></div>
+                        <div class="mb-3"><input type="text" id="productName" class="form-control" placeholder="Product Name" required></div>
+                        <div class="mb-3"><input type="number" id="productPrice" class="form-control" placeholder="Price" required></div>
+                        <div class="mb-3"><input type="file" id="productImage" class="form-control" accept="image/*" required></div>
+                        <button type="submit" class="btn btn-success w-100">Save Product</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0">Bulk Import</h4>
+                </div>
+                <div class="card-body">
+                    <form id="importForm" enctype="multipart/form-data">
+                        <div class="input-group">
+                            <input type="file" id="importFile" class="form-control" accept=".xlsx, .csv" required>
+                            <button type="submit" class="btn btn-outline-secondary">Import</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

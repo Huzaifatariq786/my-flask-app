@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div id="printHeader" style="display: none; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin: 0;">My Store Name</h1>
+            <p id="printDateTime" style="margin: 0;"></p>
+        </div>
+    </div>
+
+    <h2>Billing System</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <input type="text" id="billSearch" class="form-control" placeholder="Search Product ID">
+        </div>
+        <div class="col-md-2">
+            <button id="addToBillBtn" class="btn btn-primary">Add to Bill</button>
+        </div>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Product ID</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="billTableBody"></tbody>
+    </table>
+    
+    <div class="row mt-4">
+        <div class="col-md-5">
+            <div class="card shadow-sm p-4">
+                <h5 class="text-primary mb-3">Billing Summary</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal:</span>
+                    <strong><span id="subTotal">0</span></strong>
+                </div>
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Discount (Amt)</span>
+                    <input type="number" id="discountInput" class="form-control" value="0">
+                    <button onclick="calculateTotal()" class="btn btn-primary">OK</button>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <h4 class="mb-0">Final Total:</h4>
+                    <h4 class="mb-0 text-primary"><span id="grandTotal">0</span></h4>
+                </div>
+                <button onclick="printBill()" class="btn btn-info text-white w-100 mt-3">Print Bill</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function printBill() {
+            document.getElementById('printHeader').style.display = 'block';
+            document.getElementById('printDateTime').textContent = "Date: " + new Date().toLocaleString();
+            window.print();
+            document.getElementById('printHeader').style.display = 'none';
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}
